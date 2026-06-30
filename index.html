@@ -420,7 +420,7 @@ h3{font-size:1rem;font-weight:700;letter-spacing:0.03em}
     <span class="h1-sub">CLASS COMPASS</span>
   </h1>
   <div class="divider"></div>
-  <p>15 道情境题，测测你的立场坐标<br>看看你和工人阶级是不是一条战线</p>
+  <p>20 道情境题，测测你的立场坐标<br>看看你和工人阶级是不是一条战线</p>
   <div style="margin-top:32px">
     <button class="btn btn-primary" onclick="startQuiz()">开始测试 →</button>
   </div>
@@ -431,7 +431,7 @@ h3{font-size:1rem;font-weight:700;letter-spacing:0.03em}
 <section class="quiz-section" id="quiz">
   <div class="progress-bar" id="progressBar" style="width:0%"></div>
   <div class="book-container">
-    <div class="progress-text" id="progressText">第 1 / 15 题</div>
+    <div class="progress-text" id="progressText">第 1 / 20 题</div>
     <div class="book" id="book"></div>
     <div class="quiz-nav">
       <button class="btn btn-secondary btn-small" id="prevBtn" onclick="prevQuestion()" style="visibility:hidden">← 上一题</button>
@@ -506,154 +506,220 @@ h3{font-size:1rem;font-weight:700;letter-spacing:0.03em}
 // DATA
 // ===================================================================
 const QUESTIONS_RAW = [
+  // ===== 职场 · 两难困境 =====
   {
     category:'💼 职场',
-    text:'你的部门来了个新同事，效率特别高，每天提前一小时干完活就开始摸鱼。你怎么看？',
+    text:'你是项目组长，上级给了个不可能完成的 deadline。要么让团队连续两周996，要么你背锅走人。你选？',
     answers:[
-      {text:'"这人能力不错，但态度有问题"',dx:0.3,dy:-0.3},
-      {text:'"他干得快说明能力强，摸鱼是因为活就那么多"',dx:-0.3,dy:0.2},
-      {text:'"应该向领导反映，影响团队氛围"',dx:0.5,dy:-0.3},
-      {text:'"羡慕，我也要学会高效摸鱼"',dx:-0.2,dy:0.1}
+      {text:'"安排加班，我会陪着大家一起熬"',dx:0.2,dy:-0.1,dz:0.3},
+      {text:'"跟上级谈判，要求延后 deadline"',dx:-0.2,dy:0.3,dz:-0.2},
+      {text:'"先996把活干完，再想办法优化流程"',dx:0.4,dy:-0.2,dz:0.4},
+      {text:'"不加班，完不成就完不成，身体更重要"',dx:-0.4,dy:0.4,dz:-0.5}
     ]
   },
   {
     category:'💼 职场',
-    text:'公司团建安排在周末，老板说"增强凝聚力"。你怎么想？',
+    text:'你发现新来的应届生工资只比你低 500 块，你在这干了三年。你的第一反应是？',
     answers:[
-      {text:'"周末是私人时间，公司没权利占用"',dx:-0.4,dy:0.4},
-      {text:'"去一下吧，毕竟是集体活动"',dx:0,dy:0},
-      {text:'"老板愿意花钱团建已经很好了"',dx:0.4,dy:-0.3},
-      {text:'"团建就是变相加班，直接拒绝"',dx:-0.5,dy:0.5}
+      {text:'"市场行情涨了，公司应该普调"',dx:-0.3,dy:0.3,dz:0.2},
+      {text:'"我得去跟老板谈加薪"',dx:-0.1,dy:0.2,dz:0.5},
+      {text:'"新人的能力可能确实值这个价"',dx:0.4,dy:-0.2,dz:0.1},
+      {text:'"公司这是在压老员工的工资"',dx:-0.5,dy:0.5,dz:-0.1}
     ]
   },
   {
     category:'💼 职场',
-    text:'某大厂 CEO 年薪过亿，同时裁了 3000 人。你的第一反应是？',
+    text:'公司业绩不好，老板在全员会上说"今年不涨薪、不裁员，共渡难关"。你会？',
     answers:[
-      {text:'"市场下行，企业要活下去，裁员正常"',dx:0.4,dy:-0.3},
-      {text:'"CEO 工资和员工差距太大了，不合理"',dx:-0.4,dy:0.3},
-      {text:'"人家是凭本事赚的，没什么好说的"',dx:0.6,dy:-0.4},
-      {text:'"这是系统性问题，不只是一个公司的事"',dx:-0.5,dy:0.6}
+      {text:'"理解公司难处，愿意共渡难关"',dx:0.3,dy:-0.3,dz:-0.3},
+      {text:'"不涨薪就摸鱼，按最低标准干活"',dx:-0.2,dy:0.1,dz:-0.5},
+      {text:'"开始偷偷看机会，准备跳槽"',dx:-0.1,dy:0.2,dz:0.5},
+      {text:'"联合同事要求公开财务数据，凭什么老板不降薪"',dx:-0.5,dy:0.5,dz:0.6}
     ]
   },
   {
     category:'💼 职场',
-    text:'同事被裁员了，你觉得主要原因是什么？',
+    text:'你手下的实习生干得不错，但转正名额被关系户顶了。HR让你去通知他。你会？',
     answers:[
-      {text:'"他业绩确实不好，优胜劣汰"',dx:0.4,dy:-0.4},
-      {text:'"公司经营困难，没办法"',dx:0.2,dy:-0.1},
-      {text:'"公司只是想降低成本，找个借口裁人"',dx:-0.3,dy:0.3},
-      {text:'"在资本主义下，裁员是常态，劳动者没有安全感"',dx:-0.5,dy:0.6}
+      {text:'"如实说名额没了，鼓励他再找"',dx:-0.2,dy:0.1,dz:-0.2},
+      {text:'"暗示他是被关系户顶了，让他自己琢磨"',dx:-0.3,dy:0.3,dz:0.2},
+      {text:'"公司有公司的规则，我也没办法"',dx:0.3,dy:-0.2,dz:-0.3},
+      {text:'"直接告诉他真相，并帮他写推荐信"',dx:-0.4,dy:0.4,dz:0.5}
     ]
   },
   {
-    category:'🌍 社会',
-    text:'外卖平台对骑手的罚款制度非常苛刻，超时一分钟扣 5 块。你觉得？',
+    category:'💼 职场',
+    text:'你们部门在讨论"末位淘汰制"，HR说能激发活力。你怎么看？',
     answers:[
-      {text:'"平台应该优化算法，合理规划时间"',dx:0.1,dy:0.1},
-      {text:'"这是平台在转嫁风险，骑手应该联合起来维权"',dx:-0.5,dy:0.6},
-      {text:'"都不容易，互相理解吧"',dx:-0.1,dy:0},
-      {text:'"没有罚款制度，骑手更不守时了"',dx:0.5,dy:-0.4}
+      {text:'"确实能激励大家更努力"',dx:0.5,dy:-0.4,dz:0.1},
+      {text:'"末位淘汰就是合法裁员，制造内卷"',dx:-0.5,dy:0.5,dz:0},
+      {text:'"可以接受，反正我不可能在末位"',dx:0.6,dy:-0.5,dz:0.3},
+      {text:'"应该联合同事抵制这种制度"',dx:-0.6,dy:0.6,dz:0.5}
+    ]
+  },
+  // ===== 阶层流动性 =====
+  {
+    category:'📈 阶层',
+    text:'"读书是普通人改变命运的唯一出路"——这句话你怎么看？',
+    answers:[
+      {text:'"确实如此，我身边就有例子"',dx:0.3,dy:-0.3,dz:0},
+      {text:'"以前是，现在教育也越来越阶层化了"',dx:-0.3,dy:0.3,dz:0},
+      {text:'"读书重要，但家庭背景更重要"',dx:-0.4,dy:0.2,dz:0},
+      {text:'"这是一句安慰穷人的话"',dx:-0.5,dy:0.5,dz:0}
+    ]
+  },
+  {
+    category:'📈 阶层',
+    text:'你发现身边富二代同学/同事轻松买了房，而你攒首付遥遥无期。你的感受是？',
+    answers:[
+      {text:'"人家家里有钱是人家的事，我靠自己"',dx:0.2,dy:-0.2,dz:0.1},
+      {text:'"这个时代，努力已经赶不上房价了"',dx:-0.3,dy:0.3,dz:-0.2},
+      {text:'"不公平，但这就是现实"',dx:-0.1,dy:0.1,dz:-0.3},
+      {text:'"阶层的固化比我们想象的严重得多"',dx:-0.5,dy:0.5,dz:0.2}
+    ]
+  },
+  {
+    category:'📈 阶层',
+    text:'有人提出"给所有人发基本收入（UBI），让AI时代的失业者有饭吃"。你支持吗？',
+    answers:[
+      {text:'"支持，这是应对技术性失业的必要手段"',dx:-0.4,dy:0.4,dz:0.2},
+      {text:'"不支持，发钱养懒汉"',dx:0.5,dy:-0.4,dz:-0.2},
+      {text:'"理想但不可行，钱从哪来？"',dx:0.2,dy:0.1,dz:-0.1},
+      {text:'"支持，而且应该由科技巨头交税来发"',dx:-0.6,dy:0.6,dz:0.4}
+    ]
+  },
+  {
+    category:'📈 阶层',
+    text:'你的老家亲戚问你"在大城市混得怎么样"，你会怎么回答？',
+    answers:[
+      {text:'"还行，再奋斗几年会更好"',dx:0.3,dy:-0.3,dz:0.1},
+      {text:'"能活着，但存不下钱"',dx:-0.2,dy:0.1,dz:-0.1},
+      {text:'"大城市机会多，但竞争也激烈"',dx:0.1,dy:0,dz:0},
+      {text:'"表面光鲜，实际是被剥削的螺丝钉"',dx:-0.4,dy:0.5,dz:0.3}
+    ]
+  },
+  // ===== 社会公平 =====
+  {
+    category:'⚖️ 公平',
+    text:'你家小区物业费涨了 30%，服务质量没变。业主群里在组织联名抗议。你？',
+    answers:[
+      {text:'"积极参与，联名抗议"',dx:-0.4,dy:0.3,dz:0.6},
+      {text:'"观望，看别人去了我再决定"',dx:0,dy:0,dz:-0.3},
+      {text:'"算了，几十块钱的事，不想折腾"',dx:0.2,dy:-0.2,dz:-0.5},
+      {text:'"组织者可能别有用心，我不参与"',dx:0.4,dy:-0.3,dz:-0.4}
+    ]
+  },
+  {
+    category:'⚖️ 公平',
+    text:'你看到新闻：某外卖平台利润创新高，但骑手社保覆盖率不到 10%。你的想法是？',
+    answers:[
+      {text:'"平台应该强制为骑手缴纳社保"',dx:-0.4,dy:0.3,dz:0.3},
+      {text:'"骑手很多是兼职，自己不愿意交"',dx:0.4,dy:-0.3,dz:-0.1},
+      {text:'"这是监管缺失的问题，不是平台的错"',dx:0.3,dy:0.1,dz:0},
+      {text:'"利润是劳动者创造的，他们应该分享"',dx:-0.6,dy:0.6,dz:0.2}
+    ]
+  },
+  {
+    category:'⚖️ 公平',
+    text:'你家附近要建一个垃圾焚烧厂，官方说环保达标。但附近居民都在反对。你觉得？',
+    answers:[
+      {text:'"相信官方检测，应该支持市政建设"',dx:0.5,dy:-0.3,dz:-0.1},
+      {text:'"理解居民担心，但总要有人承担"',dx:0.2,dy:-0.1,dz:-0.2},
+      {text:'"如果是建在我家旁边，我也反对"',dx:-0.3,dy:0.3,dz:0.3},
+      {text:'"应该让第三方独立检测，信息公开"',dx:-0.2,dy:0.3,dz:0.5}
+    ]
+  },
+  // ===== 财富与分配 =====
+  {
+    category:'💰 财富',
+    text:'你辛辛苦苦干了一年，年底奖金是半个月工资。老板在年会上说"今年大家辛苦了"。你心里想？',
+    answers:[
+      {text:'"有总比没有好，明年继续努力"',dx:0.3,dy:-0.3,dz:-0.2},
+      {text:'"半个月工资打发了，明年不这么拼了"',dx:-0.2,dy:0.1,dz:-0.4},
+      {text:'"公司利润增长30%，分这点好意思"',dx:-0.4,dy:0.4,dz:0.1},
+      {text:'"应该联合大家要求建立利润分享制度"',dx:-0.5,dy:0.5,dz:0.6}
     ]
   },
   {
     category:'💰 财富',
-    text:'你月薪 8000，看到老板换了辆保时捷。你心里怎么想？',
+    text:'你有一笔闲钱。以下哪种使用方式最符合你的价值观？',
     answers:[
-      {text:'"老板有钱是老板的事，跟我无关"',dx:0,dy:-0.1},
-      {text:'"总有一天我也能开上保时捷"',dx:0.4,dy:-0.4},
-      {text:'"我的劳动创造的剩余价值，变成了他的保时捷"',dx:-0.6,dy:0.6},
-      {text:'"老板应该给员工涨工资而不是自己挥霍"',dx:-0.3,dy:0.3}
+      {text:'"存银行或理财，稳健增值"',dx:0.2,dy:-0.1,dz:-0.2},
+      {text:'"买股票，承担风险追求高回报"',dx:0.4,dy:-0.2,dz:0.3},
+      {text:'"投资自己的学习或技能提升"',dx:-0.1,dy:0.2,dz:0.2},
+      {text:'"支持公益或帮助有需要的人"',dx:-0.5,dy:0.4,dz:0.1}
+    ]
+  },
+  {
+    category:'💰 财富',
+    text:'你发现一个现象：过去十年，房租涨了 80%，你的工资涨了 30%。这意味着？',
+    answers:[
+      {text:'"说明我努力还不够，没跟上市场"',dx:0.5,dy:-0.4,dz:0},
+      {text:'"资本收益跑赢了劳动收益，这是系统性问题"',dx:-0.5,dy:0.5,dz:0},
+      {text:'"很正常，通货膨胀就是这样"',dx:0.3,dy:-0.2,dz:-0.1},
+      {text:'"劳动者在分配中的份额在持续下降"',dx:-0.6,dy:0.6,dz:0.1}
+    ]
+  },
+  // ===== 消费与意识形态 =====
+  {
+    category:'🛒 消费',
+    text:'广告说"你值得拥有"——你买了一个超出承受能力的奢侈品。事后你更可能怎么想？',
+    answers:[
+      {text:'"值了，这是对自己努力的奖赏"',dx:0.3,dy:-0.2,dz:0.1},
+      {text:'"有点后悔，但买都买了"',dx:0,dy:0,dz:-0.1},
+      {text:'"消费主义就是一场精心设计的骗局"',dx:-0.4,dy:0.4,dz:0.1},
+      {text:'"我这是在为品牌溢价买单，下次不干了"',dx:-0.2,dy:0.2,dz:0}
     ]
   },
   {
     category:'🛒 消费',
-    text:'双十一你疯狂剁手，买了一堆其实不太需要的东西。事后你怎么看？',
+    text:'你刷短视频时看到一个博主说"月入三万以下的人不配谈生活品质"。你怎么想？',
     answers:[
-      {text:'"下次再也不买了，存点钱"',dx:-0.1,dy:0.1},
-      {text:'"消费主义陷阱，但真的很爽"',dx:0,dy:0.2},
-      {text:'"消费是自由，想买就买"',dx:0.3,dy:-0.3},
-      {text:'"消费主义是资本让人安于现状的手段"',dx:-0.4,dy:0.5}
+      {text:'"话难听，但有一定道理"',dx:0.5,dy:-0.3,dz:0},
+      {text:'"这是用收入给人贴标签，很low"',dx:-0.3,dy:0.2,dz:0},
+      {text:'"这种价值观本身就是资本洗脑的结果"',dx:-0.5,dy:0.5,dz:0},
+      {text:'"取关了，这种人不值得关注"',dx:-0.2,dy:0.3,dz:0.5}
+    ]
+  },
+  // ===== 行动力 =====
+  {
+    category:'🤔 你怎么办',
+    text:'你在网上看到一个关于劳动者权益的帖子，你认同。你会？',
+    answers:[
+      {text:'"点个赞，划走"',dx:-0.1,dy:0.1,dz:-0.5},
+      {text:'"转发到朋友圈，让更多人看到"',dx:-0.3,dy:0.3,dz:0.5},
+      {text:'"评论区表达支持"',dx:-0.2,dy:0.2,dz:0.3},
+      {text:'"收藏了但不敢转，怕领导看到"',dx:0,dy:0.1,dz:-0.3}
     ]
   },
   {
-    category:'💼 职场',
-    text:'公司推出一份"奋斗者协议"——自愿放弃年假和加班费，但晋升优先考虑。你？',
+    category:'🤔 你怎么办',
+    text:'你同事被领导当众辱骂，同事气得发抖但没有回嘴。你在场，你会？',
     answers:[
-      {text:'"签！这是努力工作的机会"',dx:0.6,dy:-0.5},
-      {text:'"不签，这是合法的剥削"',dx:-0.5,dy:0.5},
-      {text:'"看情况吧，如果想晋升就签"',dx:0.3,dy:-0.2},
-      {text:'"这种协议本身就不该存在"',dx:-0.6,dy:0.6}
+      {text:'"私下安慰同事，建议他忍忍"',dx:0,dy:0,dz:-0.3},
+      {text:'"当场帮同事说话"',dx:-0.4,dy:0.4,dz:0.7},
+      {text:'"假装没看见，避免惹麻烦"',dx:0.3,dy:-0.2,dz:-0.6},
+      {text:'"事后陪同事一起找HR投诉"',dx:-0.3,dy:0.3,dz:0.5}
     ]
   },
   {
-    category:'💰 财富',
-    text:'身边有人炒股 / 买基金赚了钱，你的想法是？',
+    category:'🤔 你怎么办',
+    text:'你了解到你所在行业存在普遍的偷税漏税（现金发工资不交社保）。你会？',
     answers:[
-      {text:'"我也要学理财，实现财务自由"',dx:0.4,dy:-0.3},
-      {text:'"炒股赚钱是靠运气，不是勤劳致富"',dx:-0.2,dy:0.2},
-      {text:'"金融市场本身就是零和游戏"',dx:-0.3,dy:0.4},
-      {text:'"有钱人靠钱生钱，穷人只能靠劳动"',dx:-0.5,dy:0.5}
-    ]
-  },
-  {
-    category:'🌍 社会',
-    text:'你看到"996 是福报"这个说法，你的反应是？',
-    answers:[
-      {text:'"这是赤裸裸的剥削言论"',dx:-0.6,dy:0.5},
-      {text:'"话难听，但现实就是这样"',dx:0.1,dy:0},
-      {text:'"愿意奋斗的人可以自己选择"',dx:0.4,dy:-0.4},
-      {text:'"说这话的人该去车间打一个月螺丝"',dx:-0.3,dy:0.5}
-    ]
-  },
-  {
-    category:'🛒 消费',
-    text:'一个朋友买了昂贵的奢侈品包包，你的第一反应是？',
-    answers:[
-      {text:'"有钱真好，我也想买"',dx:0.3,dy:-0.3},
-      {text:'"一个包而已，不值那个价"',dx:-0.1,dy:0},
-      {text:'"奢侈品是智商税，品牌溢价太离谱"',dx:-0.3,dy:0.3},
-      {text:'"她用自己赚的钱买的，没毛病"',dx:0.2,dy:-0.1}
-    ]
-  },
-  {
-    category:'🌍 社会',
-    text:'你所在的城市房价高得离谱，你觉得主要原因是什么？',
-    answers:[
-      {text:'"供需关系决定的，人多地少"',dx:0.4,dy:-0.4},
-      {text:'"房地产已经变成金融工具了，不是用来住的"',dx:-0.4,dy:0.4},
-      {text:'"开发商太黑心"',dx:-0.2,dy:0.1},
-      {text:'"土地财政和政策的问题，需要系统改革"',dx:-0.3,dy:0.3}
-    ]
-  },
-  {
-    category:'💰 财富',
-    text:'如果你突然继承了一大笔遗产，你第一件事想做什么？',
-    answers:[
-      {text:'"投资理财，让钱生钱"',dx:0.5,dy:-0.3},
-      {text:'"辞职环游世界"',dx:-0.3,dy:0.2},
-      {text:'"买房子，安顿下来"',dx:0,dy:-0.1},
-      {text:'"分给家人朋友和需要的人"',dx:-0.5,dy:0.4}
-    ]
-  },
-  {
-    category:'💼 职场',
-    text:'你同事每天加班到很晚，你觉得他是：',
-    answers:[
-      {text:'"勤劳的人，值得学习"',dx:0.4,dy:-0.4},
-      {text:'"效率可能有点低，但努力总是好的"',dx:0.2,dy:-0.1},
-      {text:'"被公司 PUA 了，不值得"',dx:-0.4,dy:0.4},
-      {text:'"加班文化是病态的，应该抵制"',dx:-0.5,dy:0.5}
+      {text:'"这是行业惯例，没办法"',dx:0.3,dy:-0.2,dz:-0.4},
+      {text:'"收集证据，匿名举报"',dx:-0.5,dy:0.5,dz:0.8},
+      {text:'"私下和同事讨论，但不敢举报"',dx:-0.2,dy:0.2,dz:-0.2},
+      {text:'"要求公司按规定缴纳，否则离职"',dx:-0.3,dy:0.3,dz:0.4}
     ]
   },
   {
     category:'🤔 自我认知',
-    text:'最后一题：以下哪句话最接近你的内心想法？',
+    text:'最后一题：回顾以上所有问题，你觉得你是一个——？',
     answers:[
-      {text:'"只要努力，每个人都能成功"',dx:0.6,dy:-0.6},
-      {text:'"社会是不公平的，但我也没办法"',dx:-0.1,dy:-0.1},
-      {text:'"系统有问题，但我不知道该怎么办"',dx:-0.3,dy:0.2},
-      {text:'"改变需要集体行动，不只是个人选择"',dx:-0.6,dy:0.6}
+      {text:'"相信个人奋斗能改变一切的人"',dx:0.5,dy:-0.5,dz:0.3},
+      {text:'"嘴上批判资本，身体还在打工的人"',dx:-0.2,dy:0.3,dz:-0.3},
+      {text:'"愿意为公平付出实际行动的人"',dx:-0.5,dy:0.5,dz:0.7},
+      {text:'"不知道，这些问题我以前没想过"',dx:0,dy:-0.2,dz:-0.4}
     ]
   }
 ];
@@ -927,23 +993,32 @@ function updateProgress() {
 // RESULT
 // ===================================================================
 function calculateResult() {
-  let totalX = 0, totalY = 0;
+  let totalX = 0, totalY = 0, totalZ = 0;
   for (let i = 0; i < QUESTIONS.length; i++) {
     if (answers[i] !== -1) {
       totalX += QUESTIONS[i].answers[answers[i]].dx;
       totalY += QUESTIONS[i].answers[answers[i]].dy;
+      totalZ += QUESTIONS[i].answers[answers[i]].dz || 0;
     }
   }
 
   const maxX = QUESTIONS.reduce((s, q) => s + Math.max(...q.answers.map(a => Math.abs(a.dx))), 0);
   const maxY = QUESTIONS.reduce((s, q) => s + Math.max(...q.answers.map(a => Math.abs(a.dy))), 0);
+  const maxZ = QUESTIONS.reduce((s, q) => s + Math.max(...q.answers.map(a => Math.abs(a.dz || 0))), 0);
   const normX = Math.max(-1, Math.min(1, totalX / maxX));
   const normY = Math.max(-1, Math.min(1, totalY / maxY));
+  const normZ = Math.max(-1, Math.min(1, totalZ / maxZ));
 
   const xBucket = normX < -0.2 ? 'l' : normX > 0.2 ? 'r' : 'c';
   const yBucket = normY > 0.2 ? 't' : normY < -0.2 ? 'b' : 'c';
   const cellKey = yBucket + xBucket;
   const result = RESULTS[cellKey] || RESULTS.mc;
+
+  // Action level label
+  const actionLabel = normZ > 0.3 ? '行动派' : normZ < -0.3 ? '观望者' : '中间派';
+  const actionDesc = normZ > 0.3 ? '你不仅想，而且会做。你的行动力超过大多数人。' :
+    normZ < -0.3 ? '你想得很多，但行动上比较保守。你不是一个人。' :
+    '你的想法和行动基本一致，不算激进也不算冷漠。';
 
   // Transition
   document.getElementById('quiz').classList.remove('active');
@@ -953,13 +1028,17 @@ function calculateResult() {
   document.getElementById('resultTagline').textContent = result.tagline;
   document.getElementById('resultType').textContent = '⚒ ' + cellToCoordName(cellKey);
   document.getElementById('resultCoord').textContent =
-    '资本认同: ' + (normX * 100).toFixed(0) + '% · 阶级意识: ' + (normY * 100).toFixed(0) + '%';
+    '资本认同: ' + (normX * 100).toFixed(0) + '% · 阶级意识: ' + (normY * 100).toFixed(0) + '% · ' + actionLabel;
 
   document.getElementById('resultContent').innerHTML = `
     <h3>📋 诊断</h3>
     ${result.description.map(p => `<p>${p}</p>`).join('')}
     <div class="quote">${result.quote}</div>
     <div class="advice"><strong>💡 建议：</strong> ${result.advice}</div>
+    <div style="margin-top:16px;border-top:2px solid #1a1a1a;padding-top:16px">
+      <strong style="color:#d8d0c0;font-size:0.85rem">⚡ 行动力：${actionLabel}</strong>
+      <p style="font-size:0.85rem;color:#888;margin-top:4px">${actionDesc}</p>
+    </div>
   `;
 
   // Animate dot

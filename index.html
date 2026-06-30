@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶级罗盘</title>
+<style>
+/* ===== Reset ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:#0a0a0a;
+  color:#e8e0d0;
+  line-height:1.6;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased
+}
+a{color:inherit;text-decoration:none}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+
+/* ===== Typography ===== */
+h1{
+  font-size:clamp(2.2rem,6vw,4rem);
+  font-weight:900;
+  letter-spacing:0.08em;
+  line-height:1.1;
+  text-transform:uppercase
+}
+h2{font-size:clamp(1.2rem,3vw,1.6rem);font-weight:700;letter-spacing:0.04em}
+h3{font-size:1rem;font-weight:700;letter-spacing:0.03em}
+.subtitle{font-size:0.9rem;color:#666;margin-top:0.6rem;letter-spacing:0.02em}
+.caption{font-size:0.75rem;color:#444;letter-spacing:0.05em;text-transform:uppercase}
+
+/* ===== Hero ===== */
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:40px 20px;
+  position:relative;
+  border-bottom:2px solid #1a1a1a
+}
+.hero h1{
+  margin-bottom:24px
+}
+.hero .h1-sub{
+  display:block;
+  font-size:clamp(1rem,2.5vw,1.5rem);
+  font-weight:400;
+  letter-spacing:0.15em;
+  color:#666;
+  margin-top:8px
+}
+.hero .divider{
+  width:60px;height:3px;background:#c03030;
+  margin:24px auto
+}
+.hero p{max-width:480px;color:#777;font-size:0.95rem;line-height:1.7}
+.hero-disclaimer{
+  font-size:0.7rem;color:#333;
+  margin-top:24px;letter-spacing:0.05em
+}
+
+/* ===== Buttons ===== */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 36px;
+  border:none;
+  font-size:0.9rem;font-weight:700;letter-spacing:0.08em;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  font-family:inherit;
+  text-transform:uppercase
+}
+.btn-primary{
+  background:#c03030;color:#fff
+}
+.btn-primary:hover{background:#d04040}
+.btn-secondary{
+  background:transparent;color:#888;
+  border:2px solid #333
+}
+.btn-secondary:hover{border-color:#666;color:#e8e0d0}
+.btn-small{padding:10px 24px;font-size:0.75rem}
+
+/* ===== Quiz Section ===== */
+.quiz-section{
+  display:none;
+  min-height:100vh;
+  border-bottom:2px solid #1a1a1a
+}
+.quiz-section.active{display:block}
+
+/* Progress */
+.progress-bar{
+  position:fixed;top:0;left:0;
+  height:3px;
+  background:#c03030;
+  transition:width 0.5s ease;
+  z-index:100
+}
+.progress-text{
+  text-align:center;
+  color:#333;
+  font-size:0.7rem;
+  letter-spacing:0.08em;
+  padding:20px 0 10px;
+  text-transform:uppercase
+}
+
+/* Book */
+.book-container{
+  max-width:680px;
+  margin:0 auto;
+  padding:10px 20px 40px;
+  perspective:1600px
+}
+.book{
+  position:relative;
+  min-height:420px
+}
+
+/* Page (individual question) */
+.page{
+  position:absolute;
+  top:0;left:0;
+  width:100%;
+  padding:40px 36px;
+  background:#111;
+  border:1px solid #1a1a1a;
+  opacity:0;
+  pointer-events:none;
+  transform-origin:left center;
+  transform:rotateY(0deg);
+  transition:opacity 0.01s 0.5s;
+  will-change:transform
+}
+.page.active{
+  opacity:1;
+  pointer-events:auto;
+  transition:opacity 0.01s
+}
+.page.flipping-forward{
+  animation:pageTurnForward 0.6s ease-in-out forwards
+}
+.page.flipping-backward{
+  animation:pageTurnBackward 0.6s ease-in-out forwards
+}
+.page.revealing-forward{
+  animation:pageRevealForward 0.6s ease-in-out forwards
+}
+.page.revealing-backward{
+  animation:pageRevealBackward 0.6s ease-in-out forwards
+}
+
+@keyframes pageTurnForward{
+  0%{transform:rotateY(0deg);opacity:1}
+  100%{transform:rotateY(-115deg);opacity:0.6}
+}
+@keyframes pageTurnBackward{
+  0%{transform:rotateY(0deg);opacity:1}
+  100%{transform:rotateY(115deg);opacity:0.6}
+}
+@keyframes pageRevealForward{
+  0%{transform:rotateY(115deg);opacity:0.6}
+  100%{transform:rotateY(0deg);opacity:1}
+}
+@keyframes pageRevealBackward{
+  0%{transform:rotateY(-115deg);opacity:0.6}
+  100%{transform:rotateY(0deg);opacity:1}
+}
+
+/* Page header */
+.page-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+  padding-bottom:16px;
+  border-bottom:2px solid #1a1a1a
+}
+.page-category{
+  font-size:0.65rem;
+  color:#444;
+  letter-spacing:0.1em;
+  text-transform:uppercase
+}
+.page-number{
+  font-size:0.65rem;
+  color:#444;
+  font-weight:700
+}
+.page-number em{font-style:normal;color:#666}
+
+/* Question text */
+.question-text{
+  font-size:1.05rem;
+  font-weight:500;
+  line-height:1.6;
+  margin-bottom:28px;
+  color:#d8d0c0
+}
+
+/* Options */
+.options{display:flex;flex-direction:column;gap:8px}
+.option{
+  display:block;
+  width:100%;
+  padding:14px 18px;
+  background:transparent;
+  border:2px solid #222;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  font-size:0.9rem;
+  color:#999;
+  font-family:inherit;
+  text-align:left;
+  line-height:1.4
+}
+.option:hover{
+  border-color:#444;
+  color:#d8d0c0;
+  background:rgba(255,255,255,0.02)
+}
+.option.selected{
+  border-color:#c03030;
+  color:#e8e0d0;
+  background:rgba(192,48,48,0.06)
+}
+.option .opt-label{
+  display:inline-block;
+  width:20px;
+  font-weight:700;
+  color:#555;
+  margin-right:12px;
+  font-size:0.75rem
+}
+.option.selected .opt-label{color:#c03030}
+.opt-content{display:flex;align-items:flex-start}
+
+/* Nav */
+.quiz-nav{
+  display:flex;
+  justify-content:space-between;
+  margin-top:24px
+}
+
+/* ===== Result Section ===== */
+.result-section{
+  display:none;
+  padding:60px 0 80px;
+  min-height:100vh
+}
+.result-section.active{display:block}
+
+.container{max-width:680px;margin:0 auto;padding:0 20px}
+
+.result-header{text-align:center;margin-bottom:48px}
+.result-type{
+  display:inline-block;
+  border:2px solid #333;
+  padding:4px 16px;
+  font-size:0.7rem;
+  color:#666;
+  letter-spacing:0.08em;
+  margin-bottom:20px;
+  text-transform:uppercase
+}
+.result-header h1{margin-bottom:8px}
+.result-header .result-subtitle{color:#777;font-size:1rem}
+
+/* Grid */
+.grid-container{max-width:420px;margin:0 auto 48px}
+.grid-wrapper{
+  position:relative;
+  width:100%;
+  padding-bottom:100%;
+  background:#0e0e0e;
+  border:2px solid #1a1a1a;
+  overflow:hidden
+}
+.grid-svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.grid-cell{transition:all 0.4s ease}
+.grid-cell.active{fill:rgba(192,48,48,0.15);stroke:#c03030;stroke-width:2}
+.dot{
+  transition:all 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  filter:drop-shadow(0 0 6px rgba(192,48,48,0.4))
+}
+.axis-label{fill:#555;font-size:10px;font-family:inherit;text-anchor:middle}
+.axis-title{fill:#444;font-size:9px;font-family:inherit;text-anchor:middle;letter-spacing:0.1em}
+.grid-label{fill:#333;font-size:8px;font-family:inherit;text-anchor:middle}
+.result-coord{
+  text-align:center;
+  color:#444;
+  font-size:0.7rem;
+  letter-spacing:0.05em;
+  margin-top:10px
+}
+
+/* Result content */
+.result-content{
+  border:2px solid #1a1a1a;
+  padding:32px 28px;
+  margin-bottom:24px
+}
+.result-content h3{
+  color:#c03030;
+  margin-bottom:4px;
+  letter-spacing:0.05em
+}
+.result-content .tagline{
+  font-size:1rem;
+  color:#777;
+  margin-bottom:20px;
+  font-style:italic
+}
+.result-content p{
+  color:#999;
+  margin-bottom:12px;
+  font-size:0.9rem;
+  line-height:1.7
+}
+.result-content .quote{
+  border-left:3px solid #333;
+  padding:12px 16px;
+  background:rgba(255,255,255,0.02);
+  margin:16px 0;
+  color:#888;
+  font-style:italic;
+  font-size:0.85rem
+}
+.result-content .advice{
+  border:2px solid #1f1f1f;
+  padding:14px 18px;
+  margin-top:16px;
+  font-size:0.85rem;
+  color:#aaa
+}
+.result-content .advice strong{color:#d8d0c0}
+.result-actions{
+  display:flex;gap:12px;
+  justify-content:center;flex-wrap:wrap;
+  margin-top:32px
+}
+
+/* All results */
+.all-results-toggle{text-align:center;margin-top:40px}
+.all-results-toggle button{
+  background:none;border:none;
+  color:#444;cursor:pointer;
+  font-size:0.75rem;font-family:inherit;
+  letter-spacing:0.05em;
+  padding:8px 16px
+}
+.all-results-toggle button:hover{color:#777}
+.all-results-grid{
+  display:none;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:16px
+}
+.all-results-grid.active{display:grid}
+.mini-card{
+  background:#111;
+  border:2px solid #1a1a1a;
+  padding:16px 8px;
+  text-align:center;
+  cursor:pointer;
+  transition:all 0.2s ease
+}
+.mini-card:hover{border-color:#333;background:#141414}
+.mini-card .emoji{font-size:1.3rem;margin-bottom:4px}
+.mini-card .name{font-size:0.7rem;color:#777;letter-spacing:0.02em}
+.mini-card.current{border-color:#c03030}
+
+/* Footer */
+.footer{
+  text-align:center;
+  padding:32px 20px;
+  color:#2a2a2a;
+  font-size:0.7rem;
+  letter-spacing:0.03em
+}
+.footer a{color:#3a3a3a}
+.footer a:hover{color:#666}
+
+/* Animations */
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.fade-in{animation:fadeIn 0.5s ease forwards}
+
+/* ===== Responsive ===== */
+@media(max-width:500px){
+  .page{padding:28px 20px}
+  .question-text{font-size:0.95rem}
+  .option{padding:12px 14px;font-size:0.85rem}
+  .result-content{padding:24px 18px}
+  .all-results-grid{gap:6px}
+  .mini-card{padding:12px 6px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="caption" style="margin-bottom:20px">⚒ 阶级立场测试</div>
+  <h1>
+    阶级罗盘
+    <span class="h1-sub">CLASS COMPASS</span>
+  </h1>
+  <div class="divider"></div>
+  <p>15 道情境题，测测你的立场坐标<br>看看你和工人阶级是不是一条战线</p>
+  <div style="margin-top:32px">
+    <button class="btn btn-primary" onclick="startQuiz()">开始测试 →</button>
+  </div>
+  <p class="hero-disclaimer">仅供娱乐与自我反思 · 结果不代表政治立场</p>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section class="quiz-section" id="quiz">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  <div class="book-container">
+    <div class="progress-text" id="progressText">第 1 / 15 题</div>
+    <div class="book" id="book"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-secondary btn-small" id="prevBtn" onclick="prevQuestion()" style="visibility:hidden">← 上一题</button>
+      <button class="btn btn-primary btn-small" id="nextBtn" onclick="nextQuestion()">下一题 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section class="result-section" id="result">
+  <div class="container">
+    <div class="result-header fade-in">
+      <div class="result-type" id="resultType">⚒ 你的坐标</div>
+      <h1 id="resultTitle">—</h1>
+      <p class="result-subtitle" id="resultTagline">—</p>
+    </div>
+
+    <div class="grid-container fade-in" style="animation-delay:0.15s">
+      <div class="grid-wrapper">
+        <svg class="grid-svg" viewBox="0 0 300 300" id="gridSvg">
+          <line x1="100" y1="0" x2="100" y2="300" stroke="#1a1a1a" stroke-width="1"/>
+          <line x1="200" y1="0" x2="200" y2="300" stroke="#1a1a1a" stroke-width="1"/>
+          <line x1="0" y1="100" x2="300" y2="100" stroke="#1a1a1a" stroke-width="1"/>
+          <line x1="0" y1="200" x2="300" y2="200" stroke="#1a1a1a" stroke-width="1"/>
+          <text x="150" y="14" class="axis-title">阶级意识 ↑</text>
+          <text x="150" y="292" class="axis-title">蒙昧 ↓</text>
+          <text x="14" y="155" class="axis-title" transform="rotate(-90,14,155)">亲工人 ←</text>
+          <text x="288" y="155" class="axis-title" transform="rotate(90,288,155)">→ 亲资本</text>
+          <text x="150" y="58" class="grid-label">觉醒</text>
+          <text x="150" y="155" class="grid-label">中间</text>
+          <text x="150" y="248" class="grid-label">蒙昧</text>
+          <text x="54" y="150" class="grid-label">左</text>
+          <text x="150" y="150" class="grid-label">中</text>
+          <text x="246" y="150" class="grid-label">右</text>
+          <rect x="2" y="2" width="96" height="96" class="grid-cell" rx="0" id="cell-tl"/>
+          <rect x="102" y="2" width="96" height="96" class="grid-cell" rx="0" id="cell-tc"/>
+          <rect x="202" y="2" width="96" height="96" class="grid-cell" rx="0" id="cell-tr"/>
+          <rect x="2" y="102" width="96" height="96" class="grid-cell" rx="0" id="cell-ml"/>
+          <rect x="102" y="102" width="96" height="96" class="grid-cell" rx="0" id="cell-mc"/>
+          <rect x="202" y="102" width="96" height="96" class="grid-cell" rx="0" id="cell-mr"/>
+          <rect x="2" y="202" width="96" height="96" class="grid-cell" rx="0" id="cell-bl"/>
+          <rect x="102" y="202" width="96" height="96" class="grid-cell" rx="0" id="cell-bc"/>
+          <rect x="202" y="202" width="96" height="96" class="grid-cell" rx="0" id="cell-br"/>
+          <circle cx="150" cy="150" r="7" class="dot" fill="#c03030" stroke="#fff" stroke-width="2" id="userDot"/>
+          <circle cx="150" cy="150" r="16" fill="none" stroke="#c03030" stroke-width="1" opacity="0.25" id="userDotGlow"/>
+        </svg>
+      </div>
+      <p class="result-coord" id="resultCoord">X: 0.00 · Y: 0.00</p>
+    </div>
+
+    <div class="result-content fade-in" style="animation-delay:0.3s" id="resultContent"></div>
+
+    <div class="result-actions fade-in" style="animation-delay:0.45s">
+      <button class="btn btn-primary btn-small" onclick="shareResult()">📤 分享结果</button>
+      <button class="btn btn-secondary btn-small" onclick="restartQuiz()">🔄 重新测试</button>
+    </div>
+
+    <div class="all-results-toggle">
+      <button onclick="toggleAllResults()">📋 查看全部 9 种结果</button>
+      <div class="all-results-grid" id="allResultsGrid"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>阶级罗盘 · 仅供娱乐与自我反思</p>
+    <p style="margin-top:2px"><a href="#">GitHub</a> · 基于马克思主义政治经济学框架</p>
+  </div>
+</section>
+
+<script>
+// ===================================================================
+// DATA
+// ===================================================================
+const QUESTIONS_RAW = [
+  {
+    category:'💼 职场',
+    text:'你的部门来了个新同事，效率特别高，每天提前一小时干完活就开始摸鱼。你怎么看？',
+    answers:[
+      {text:'"这人能力不错，但态度有问题"',dx:0.3,dy:-0.3},
+      {text:'"他干得快说明能力强，摸鱼是因为活就那么多"',dx:-0.3,dy:0.2},
+      {text:'"应该向领导反映，影响团队氛围"',dx:0.5,dy:-0.3},
+      {text:'"羡慕，我也要学会高效摸鱼"',dx:-0.2,dy:0.1}
+    ]
+  },
+  {
+    category:'💼 职场',
+    text:'公司团建安排在周末，老板说"增强凝聚力"。你怎么想？',
+    answers:[
+      {text:'"周末是私人时间，公司没权利占用"',dx:-0.4,dy:0.4},
+      {text:'"去一下吧，毕竟是集体活动"',dx:0,dy:0},
+      {text:'"老板愿意花钱团建已经很好了"',dx:0.4,dy:-0.3},
+      {text:'"团建就是变相加班，直接拒绝"',dx:-0.5,dy:0.5}
+    ]
+  },
+  {
+    category:'💼 职场',
+    text:'某大厂 CEO 年薪过亿，同时裁了 3000 人。你的第一反应是？',
+    answers:[
+      {text:'"市场下行，企业要活下去，裁员正常"',dx:0.4,dy:-0.3},
+      {text:'"CEO 工资和员工差距太大了，不合理"',dx:-0.4,dy:0.3},
+      {text:'"人家是凭本事赚的，没什么好说的"',dx:0.6,dy:-0.4},
+      {text:'"这是系统性问题，不只是一个公司的事"',dx:-0.5,dy:0.6}
+    ]
+  },
+  {
+    category:'💼 职场',
+    text:'同事被裁员了，你觉得主要原因是什么？',
+    answers:[
+      {text:'"他业绩确实不好，优胜劣汰"',dx:0.4,dy:-0.4},
+      {text:'"公司经营困难，没办法"',dx:0.2,dy:-0.1},
+      {text:'"公司只是想降低成本，找个借口裁人"',dx:-0.3,dy:0.3},
+      {text:'"在资本主义下，裁员是常态，劳动者没有安全感"',dx:-0.5,dy:0.6}
+    ]
+  },
+  {
+    category:'🌍 社会',
+    text:'外卖平台对骑手的罚款制度非常苛刻，超时一分钟扣 5 块。你觉得？',
+    answers:[
+      {text:'"平台应该优化算法，合理规划时间"',dx:0.1,dy:0.1},
+      {text:'"这是平台在转嫁风险，骑手应该联合起来维权"',dx:-0.5,dy:0.6},
+      {text:'"都不容易，互相理解吧"',dx:-0.1,dy:0},
+      {text:'"没有罚款制度，骑手更不守时了"',dx:0.5,dy:-0.4}
+    ]
+  },
+  {
+    category:'💰 财富',
+    text:'你月薪 8000，看到老板换了辆保时捷。你心里怎么想？',
+    answers:[
+      {text:'"老板有钱是老板的事，跟我无关"',dx:0,dy:-0.1},
+      {text:'"总有一天我也能开上保时捷"',dx:0.4,dy:-0.4},
+      {text:'"我的劳动创造的剩余价值，变成了他的保时捷"',dx:-0.6,dy:0.6},
+      {text:'"老板应该给员工涨工资而不是自己挥霍"',dx:-0.3,dy:0.3}
+    ]
+  },
+  {
+    category:'🛒 消费',
+    text:'双十一你疯狂剁手，买了一堆其实不太需要的东西。事后你怎么看？',
+    answers:[
+      {text:'"下次再也不买了，存点钱"',dx:-0.1,dy:0.1},
+      {text:'"消费主义陷阱，但真的很爽"',dx:0,dy:0.2},
+      {text:'"消费是自由，想买就买"',dx:0.3,dy:-0.3},
+      {text:'"消费主义是资本让人安于现状的手段"',dx:-0.4,dy:0.5}
+    ]
+  },
+  {
+    category:'💼 职场',
+    text:'公司推出一份"奋斗者协议"——自愿放弃年假和加班费，但晋升优先考虑。你？',
+    answers:[
+      {text:'"签！这是努力工作的机会"',dx:0.6,dy:-0.5},
+      {text:'"不签，这是合法的剥削"',dx:-0.5,dy:0.5},
+      {text:'"看情况吧，如果想晋升就签"',dx:0.3,dy:-0.2},
+      {text:'"这种协议本身就不该存在"',dx:-0.6,dy:0.6}
+    ]
+  },
+  {
+    category:'💰 财富',
+    text:'身边有人炒股 / 买基金赚了钱，你的想法是？',
+    answers:[
+      {text:'"我也要学理财，实现财务自由"',dx:0.4,dy:-0.3},
+      {text:'"炒股赚钱是靠运气，不是勤劳致富"',dx:-0.2,dy:0.2},
+      {text:'"金融市场本身就是零和游戏"',dx:-0.3,dy:0.4},
+      {text:'"有钱人靠钱生钱，穷人只能靠劳动"',dx:-0.5,dy:0.5}
+    ]
+  },
+  {
+    category:'🌍 社会',
+    text:'你看到"996 是福报"这个说法，你的反应是？',
+    answers:[
+      {text:'"这是赤裸裸的剥削言论"',dx:-0.6,dy:0.5},
+      {text:'"话难听，但现实就是这样"',dx:0.1,dy:0},
+      {text:'"愿意奋斗的人可以自己选择"',dx:0.4,dy:-0.4},
+      {text:'"说这话的人该去车间打一个月螺丝"',dx:-0.3,dy:0.5}
+    ]
+  },
+  {
+    category:'🛒 消费',
+    text:'一个朋友买了昂贵的奢侈品包包，你的第一反应是？',
+    answers:[
+      {text:'"有钱真好，我也想买"',dx:0.3,dy:-0.3},
+      {text:'"一个包而已，不值那个价"',dx:-0.1,dy:0},
+      {text:'"奢侈品是智商税，品牌溢价太离谱"',dx:-0.3,dy:0.3},
+      {text:'"她用自己赚的钱买的，没毛病"',dx:0.2,dy:-0.1}
+    ]
+  },
+  {
+    category:'🌍 社会',
+    text:'你所在的城市房价高得离谱，你觉得主要原因是什么？',
+    answers:[
+      {text:'"供需关系决定的，人多地少"',dx:0.4,dy:-0.4},
+      {text:'"房地产已经变成金融工具了，不是用来住的"',dx:-0.4,dy:0.4},
+      {text:'"开发商太黑心"',dx:-0.2,dy:0.1},
+      {text:'"土地财政和政策的问题，需要系统改革"',dx:-0.3,dy:0.3}
+    ]
+  },
+  {
+    category:'💰 财富',
+    text:'如果你突然继承了一大笔遗产，你第一件事想做什么？',
+    answers:[
+      {text:'"投资理财，让钱生钱"',dx:0.5,dy:-0.3},
+      {text:'"辞职环游世界"',dx:-0.3,dy:0.2},
+      {text:'"买房子，安顿下来"',dx:0,dy:-0.1},
+      {text:'"分给家人朋友和需要的人"',dx:-0.5,dy:0.4}
+    ]
+  },
+  {
+    category:'💼 职场',
+    text:'你同事每天加班到很晚，你觉得他是：',
+    answers:[
+      {text:'"勤劳的人，值得学习"',dx:0.4,dy:-0.4},
+      {text:'"效率可能有点低，但努力总是好的"',dx:0.2,dy:-0.1},
+      {text:'"被公司 PUA 了，不值得"',dx:-0.4,dy:0.4},
+      {text:'"加班文化是病态的，应该抵制"',dx:-0.5,dy:0.5}
+    ]
+  },
+  {
+    category:'🤔 自我认知',
+    text:'最后一题：以下哪句话最接近你的内心想法？',
+    answers:[
+      {text:'"只要努力，每个人都能成功"',dx:0.6,dy:-0.6},
+      {text:'"社会是不公平的，但我也没办法"',dx:-0.1,dy:-0.1},
+      {text:'"系统有问题，但我不知道该怎么办"',dx:-0.3,dy:0.2},
+      {text:'"改变需要集体行动，不只是个人选择"',dx:-0.6,dy:0.6}
+    ]
+  }
+];
+
+// ===================================================================
+// RESULTS
+// ===================================================================
+const RESULTS = {
+  tl:{name:'愤怒的螺丝钉',emoji:'⚡',
+    tagline:'"我看清了，但我还在里面"',
+    description:[
+      '你清楚地意识到自己处在被剥削的位置上，但短期内还无法挣脱。你每天上班都像在演戏——演一个"好员工"，心里却在冷笑。',
+      '你已经看穿了资本的游戏规则：加班文化是PUA，团建是服从性测试，KPI是鞭子。但房租要交，花呗要还，你还在这个系统里挣扎。',
+      '你不是没想过反抗，只是在等一个时机。你可能是办公室里那个"懂太多"的人。'],
+    quote:'"哲学家们只是用不同的方式解释世界，而问题在于改变世界。" —— 马克思',
+    advice:'愤怒是燃料，但需要方向。建议系统读一下马克思主义政治经济学，然后把理论讨论带到你的生活圈里。一个人的愤怒是内耗，一群人的觉醒才是力量。',
+    x:-1,y:1},
+  tc:{name:'觉醒的中间派',emoji:'🤔',
+    tagline:'"我知道不对，但还没想好怎么办"',
+    description:[
+      '你反感资本的贪婪，同情劳动者的处境，但自己的生活也离不开这个系统。你处在"知道了"和"行动了"之间的灰色地带。',
+      '你会在朋友圈转发"打工人"段子，也会在深夜思考工作的意义。但第二天闹钟一响，你还是准时挤上了地铁。',
+      '你最大的困境不是无知，而是知道了却不知道该怎么办。'],
+    quote:'"人的本质不是单个人所固有的抽象物，在其现实性上，它是一切社会关系的总和。" —— 马克思',
+    advice:'你已经迈出了最重要的一步：觉醒。下一步是把你零散的不满连成体系——推荐《共产党宣言》作为入门，它很短，但足够震撼。',
+    x:0,y:1},
+  tr:{name:'矛盾的精神资本家',emoji:'🎭',
+    tagline:'"我受益，但我也知道这不公平"',
+    description:[
+      '你是一个清醒的既得利益者。你可能身处管理岗、持有公司股权、或者拿着远超行业平均的薪水。你从现有体系中受益，但你的良知告诉你这个体系对多数人是不公平的。',
+      '你的内心每天都在打仗：一边是账户余额带来的安全感，一边是对系统不公平的清醒认知。',
+      '你可能是最难被归类的一类人——因为你自己都不知道自己应该站在哪一边。'],
+    quote:'"资本来到世间，从头到脚，每个毛孔都滴着血和肮脏的东西。" —— 马克思《资本论》',
+    advice:'承认矛盾就是诚实的开始。你不必假装自己不是受益者，但可以用你的位置做一些事情——比如为你团队的员工争取更好的待遇。知行合一很难，但值得追求。',
+    x:1,y:1},
+  ml:{name:'阶级战士',emoji:'✊',
+    tagline:'"我站工人，不需要理由"',
+    description:[
+      '你的立场非常明确：劳动者的利益是第一位的。你不需要什么理论武装——你的直觉就是站在工人这一边。看到"996是福报"你会骂，看到资本家炫富你会恶心。',
+      '但你对系统性问题的理解可能还不够深入。你更多是凭本能站队，而不是基于对政治经济学的分析。',
+      '你不是没有思考，而是你的思考更多是从"公平感"出发，而非从"历史规律"出发。'],
+    quote:'"全世界无产者，联合起来！" —— 马克思 & 恩格斯《共产党宣言》',
+    advice:'你的直觉很好，但别停留在直觉。读一读《资本论》的导读，把你的义愤转化为有深度的分析能力。光有立场没有武器是不够的。',
+    x:-1,y:0},
+  mc:{name:'灰色地带',emoji:'🌫️',
+    tagline:'"活着已经很累了"',
+    description:[
+      '你只是一个普通人，每天忙着生活，没空想这些形而上的问题。你既没觉得资本有多坏，也没觉得工人有多惨。',
+      '你可能是那种"不关心政治"的人。这不是你的错——当一个人每天花两小时通勤、加班到八九点、回家只想躺着刷手机，确实没有多余的精力去思考社会结构。',
+      '但"不选择"本身也是一种选择——它意味着默认接受现状。'],
+    quote:'"人们在自己生活的社会生产中发生一定的、必然的、不以他们的意志为转移的关系。" —— 马克思',
+    advice:'你的疲惫是真实的，不是你的问题。但如果有一天你问自己"为什么活着这么累"，别急着怪自己——可能是系统的问题。',
+    x:0,y:0},
+  mr:{name:'潜在的精神资本家',emoji:'🎯',
+    tagline:'"我现在站资本，因为我还没受伤"',
+    description:[
+      '你不自觉地站在了资本的一边。你相信公司的成功就是你的成功，老板的叙事就是你的叙事。你可能把"狼性文化"当正能量，把"福报论"当人生哲学。',
+      '你的问题不是坏，而是还没吃过亏。你目前的经历——可能是一份还不错的工作、一个还算好的老板、一段顺风顺水的职业生涯——让你相信这个系统是公平的。',
+      '有朝一日被裁员、被优化、被"毕业"的时候，你可能会重新思考。'],
+    quote:'"资本家害怕没有利润或利润太少，就像自然界害怕真空一样。" —— 马克思《资本论》',
+    advice:'没有人能永远不受伤。建议了解一下你所在行业的劳动者权益现状——不是为了让你变得愤怒，而是让你有一个更完整的世界观。',
+    x:1,y:0},
+  bl:{name:'蒙昧的反叛者',emoji:'🔥',
+    tagline:'"我不爽，但不知道为什么"',
+    description:[
+      '你有一种模糊的愤怒——你对老板不爽，对大公司不爽，对有钱人不爽。你觉得这个世界有问题，但你说不出问题在哪。',
+      '你的愤怒是真实的，但它还处在"不爽"的阶段，没有转化为"理解"。这让你很容易被带节奏——今天骂资本家，明天骂外卖小哥。',
+      '你的方向感是对的（你天然站在弱势一方），但你没有地图。'],
+    quote:'"批判的武器当然不能代替武器的批判，物质力量只能用物质力量来摧毁。" —— 马克思',
+    advice:'你的愤怒是最宝贵的原始能量。但别让它停留在情绪层面——读一点东西，把"不爽"变成"理解"。推荐 B 站上一些马克思主义入门视频。',
+    x:-1,y:-1},
+  bc:{name:'沉睡的多数',emoji:'💤',
+    tagline:'"不关我的事"',
+    description:[
+      '你对政治经济议题没有太多感觉。你相信只要过好自己的日子就行，谁当老板、谁被剥削、谁赚大钱——都跟你没关系。',
+      '你的态度在当下的社会里非常普遍。你不是冷漠，你只是觉得这些东西离你太远了。',
+      '但事实上，你的工资、房租、外卖价格、工作稳定性——每一样都跟"那些远的事情"密切相关。'],
+    quote:'"经济基础决定上层建筑。" —— 马克思',
+    advice:'试着把你生活里的每一件烦心事（涨房租、被扣工资、外卖变贵）追问三次"为什么"，你会发现它们都指向同一个方向。',
+    x:0,y:-1},
+  br:{name:'纯粹的精神资本家',emoji:'👔',
+    tagline:'"努力就会成功"',
+    description:[
+      '你已经完全内化了资本的逻辑。你相信努力就会成功，贫穷是因为不努力，市场是公平的，老板创造了就业机会。你的每一个观点都在为现有秩序辩护。',
+      '你可能是 HR、创业者、销售冠军，或者刚毕业的大学生。你的世界观是自洽的——至少在一切顺利的时候是这样。',
+      '你最大的盲点是：你把"个人努力"当成了唯一的变量，而忽略了起点、资源、运气和结构性的不平等。'],
+    quote:'"如果有 10% 的利润，它就保证到处被使用；有 20% 的利润，它就活跃起来。" —— 马克思《资本论》',
+    advice:'建议你看一部纪录片《美国工厂》或者读一下《扫地出门》——不是要改变你的立场，而是了解一下这个硬币的另一面。',
+    x:1,y:-1}
+};
+
+// ===================================================================
+// STATE
+// ===================================================================
+let QUESTIONS = [];
+let currentQuestion = 0;
+let answers = [];
+let isAnimating = false;
+
+// ===================================================================
+// SHUFFLE (Fisher-Yates)
+// ===================================================================
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ===================================================================
+// QUIZ
+// ===================================================================
+function startQuiz() {
+  // Shuffle questions
+  QUESTIONS = shuffle([...QUESTIONS_RAW]);
+  answers = Array(QUESTIONS.length).fill(-1);
+  currentQuestion = 0;
+  isAnimating = false;
+
+  document.getElementById('hero').style.display = 'none';
+  document.getElementById('quiz').classList.add('active');
+
+  renderAllPages();
+  showPage(0, false);
+  updateProgress();
+}
+
+function renderAllPages() {
+  const book = document.getElementById('book');
+  book.innerHTML = QUESTIONS.map((q, qi) => {
+    const labels = ['A','B','C','D'];
+    const opts = q.answers.map((a, ai) => `
+      <button class="option" data-qi="${qi}" data-ai="${ai}" onclick="selectAnswer(${qi},${ai})">
+        <div class="opt-content">
+          <span class="opt-label">${labels[ai]}</span>
+          <span>${a.text}</span>
+        </div>
+      </button>`).join('');
+
+    return `<div class="page" data-index="${qi}" id="page-${qi}">
+      <div class="page-header">
+        <span class="page-category">${q.category}</span>
+        <span class="page-number">${qi+1} <em>/ ${QUESTIONS.length}</em></span>
+      </div>
+      <div class="question-text">${q.text}</div>
+      <div class="options">${opts}</div>
+    </div>`;
+  }).join('');
+}
+
+function showPage(index, animate = true) {
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(p => {
+    p.classList.remove('active','flipping-forward','flipping-backward','revealing-forward','revealing-backward');
+    p.style.opacity = '0';
+    p.style.pointerEvents = 'none';
+  });
+
+  const page = document.getElementById(`page-${index}`);
+  if (!page) return;
+  page.classList.add('active');
+  page.style.opacity = '1';
+  page.style.pointerEvents = 'auto';
+
+  // Update nav
+  document.getElementById('prevBtn').style.visibility = index === 0 ? 'hidden' : 'visible';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = index === QUESTIONS.length - 1 ? '查看结果 →' : '下一题 →';
+}
+
+function selectAnswer(qi, ai) {
+  if (isAnimating) return;
+  answers[qi] = ai;
+
+  // Update UI
+  const page = document.getElementById(`page-${qi}`);
+  page.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  page.querySelector(`.option[data-qi="${qi}"][data-ai="${ai}"]`).classList.add('selected');
+
+  // Auto-advance
+  setTimeout(() => {
+    if (qi < QUESTIONS.length - 1) {
+      nextQuestion();
+    }
+  }, 400);
+}
+
+function nextQuestion() {
+  if (isAnimating) return;
+  if (answers[currentQuestion] === -1) return;
+
+  if (currentQuestion === QUESTIONS.length - 1) {
+    calculateResult();
+    return;
+  }
+
+  const from = currentQuestion;
+  const to = currentQuestion + 1;
+  isAnimating = true;
+
+  const fromPage = document.getElementById(`page-${from}`);
+  const toPage = document.getElementById(`page-${to}`);
+
+  // Set up next page behind
+  toPage.style.opacity = '1';
+  toPage.style.pointerEvents = 'none';
+  toPage.classList.add('revealing-forward');
+
+  // Flip current page away
+  fromPage.classList.remove('active');
+  fromPage.classList.add('flipping-forward');
+
+  setTimeout(() => {
+    fromPage.classList.remove('flipping-forward');
+    fromPage.style.opacity = '0';
+    toPage.classList.remove('revealing-forward');
+    toPage.classList.add('active');
+    toPage.style.pointerEvents = 'auto';
+
+    currentQuestion = to;
+    updateProgress();
+    isAnimating = false;
+  }, 550);
+
+  document.getElementById('prevBtn').style.visibility = 'visible';
+}
+
+function prevQuestion() {
+  if (isAnimating) return;
+  if (currentQuestion === 0) return;
+
+  const from = currentQuestion;
+  const to = currentQuestion - 1;
+  isAnimating = true;
+
+  const fromPage = document.getElementById(`page-${from}`);
+  const toPage = document.getElementById(`page-${to}`);
+
+  // Set up previous page behind
+  toPage.style.opacity = '1';
+  toPage.style.pointerEvents = 'none';
+  toPage.classList.add('revealing-backward');
+
+  // Flip current page away
+  fromPage.classList.remove('active');
+  fromPage.classList.add('flipping-backward');
+
+  setTimeout(() => {
+    fromPage.classList.remove('flipping-backward');
+    fromPage.style.opacity = '0';
+    toPage.classList.remove('revealing-backward');
+    toPage.classList.add('active');
+    toPage.style.pointerEvents = 'auto';
+
+    currentQuestion = to;
+    updateProgress();
+    isAnimating = false;
+  }, 550);
+
+  if (to === 0) document.getElementById('prevBtn').style.visibility = 'hidden';
+}
+
+function updateProgress() {
+  const pct = ((currentQuestion + 1) / QUESTIONS.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `第 ${currentQuestion + 1} / ${QUESTIONS.length} 题`;
+}
+
+// ===================================================================
+// RESULT
+// ===================================================================
+function calculateResult() {
+  let totalX = 0, totalY = 0;
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    if (answers[i] !== -1) {
+      totalX += QUESTIONS[i].answers[answers[i]].dx;
+      totalY += QUESTIONS[i].answers[answers[i]].dy;
+    }
+  }
+
+  const maxX = QUESTIONS.reduce((s, q) => s + Math.max(...q.answers.map(a => Math.abs(a.dx))), 0);
+  const maxY = QUESTIONS.reduce((s, q) => s + Math.max(...q.answers.map(a => Math.abs(a.dy))), 0);
+  const normX = Math.max(-1, Math.min(1, totalX / maxX));
+  const normY = Math.max(-1, Math.min(1, totalY / maxY));
+
+  const xBucket = normX < -0.2 ? 'l' : normX > 0.2 ? 'r' : 'c';
+  const yBucket = normY > 0.2 ? 't' : normY < -0.2 ? 'b' : 'c';
+  const cellKey = yBucket + xBucket;
+  const result = RESULTS[cellKey] || RESULTS.mc;
+
+  // Transition
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('result').classList.add('active');
+
+  document.getElementById('resultTitle').textContent = result.emoji + ' ' + result.name;
+  document.getElementById('resultTagline').textContent = result.tagline;
+  document.getElementById('resultType').textContent = '⚒ ' + cellToCoordName(cellKey);
+  document.getElementById('resultCoord').textContent =
+    '资本认同: ' + (normX * 100).toFixed(0) + '% · 阶级意识: ' + (normY * 100).toFixed(0) + '%';
+
+  document.getElementById('resultContent').innerHTML = `
+    <h3>📋 诊断</h3>
+    ${result.description.map(p => `<p>${p}</p>`).join('')}
+    <div class="quote">${result.quote}</div>
+    <div class="advice"><strong>💡 建议：</strong> ${result.advice}</div>
+  `;
+
+  // Animate dot
+  const dotX = 150 + normX * 100;
+  const dotY = 150 - normY * 100;
+  setTimeout(() => {
+    document.getElementById('userDot').setAttribute('cx', dotX);
+    document.getElementById('userDot').setAttribute('cy', dotY);
+    document.getElementById('userDotGlow').setAttribute('cx', dotX);
+    document.getElementById('userDotGlow').setAttribute('cy', dotY);
+  }, 200);
+
+  // Highlight cell
+  const cellMap = {tl:'cell-tl',tc:'cell-tc',tr:'cell-tr',ml:'cell-ml',mc:'cell-mc',mr:'cell-mr',bl:'cell-bl',bc:'cell-bc',br:'cell-br'};
+  Object.values(cellMap).forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(cellMap[cellKey]).classList.add('active');
+
+  buildAllResults(cellKey);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cellToCoordName(key) {
+  const map = {tl:'左翼 · 觉醒',tc:'中间 · 觉醒',tr:'右翼 · 觉醒',ml:'左翼 · 中间',mc:'中间 · 中间',mr:'右翼 · 中间',bl:'左翼 · 蒙昧',bc:'中间 · 蒙昧',br:'右翼 · 蒙昧'};
+  return map[key] || '未知';
+}
+
+function buildAllResults(currentKey) {
+  const grid = document.getElementById('allResultsGrid');
+  grid.innerHTML = Object.entries(RESULTS).map(([key, r]) =>
+    `<div class="mini-card ${key === currentKey ? 'current' : ''}" onclick="showResult('${key}')">
+      <div class="emoji">${r.emoji}</div>
+      <div class="name">${r.name}</div>
+    </div>`
+  ).join('');
+}
+
+function showResult(key) {
+  const r = RESULTS[key];
+  document.getElementById('resultTitle').textContent = r.emoji + ' ' + r.name;
+  document.getElementById('resultTagline').textContent = r.tagline;
+  document.getElementById('resultType').textContent = '⚒ ' + cellToCoordName(key);
+  document.getElementById('resultCoord').textContent = '资本认同: ' + (r.x * 100).toFixed(0) + '% · 阶级意识: ' + (r.y * 100).toFixed(0) + '%';
+  document.getElementById('resultContent').innerHTML = `
+    <h3>📋 诊断</h3>
+    ${r.description.map(p => `<p>${p}</p>`).join('')}
+    <div class="quote">${r.quote}</div>
+    <div class="advice"><strong>💡 建议：</strong> ${r.advice}</div>
+  `;
+  const dotX = 150 + r.x * 100;
+  const dotY = 150 - r.y * 100;
+  document.getElementById('userDot').setAttribute('cx', dotX);
+  document.getElementById('userDot').setAttribute('cy', dotY);
+  document.getElementById('userDotGlow').setAttribute('cx', dotX);
+  document.getElementById('userDotGlow').setAttribute('cy', dotY);
+  const cellMap = {tl:'cell-tl',tc:'cell-tc',tr:'cell-tr',ml:'cell-ml',mc:'cell-mc',mr:'cell-mr',bl:'cell-bl',bc:'cell-bc',br:'cell-br'};
+  Object.values(cellMap).forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(cellMap[key]).classList.add('active');
+  buildAllResults(key);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleAllResults() {
+  document.getElementById('allResultsGrid').classList.toggle('active');
+}
+
+function shareResult() {
+  const title = document.getElementById('resultTitle').textContent;
+  const coord = document.getElementById('resultCoord').textContent;
+  const text = `🪧 我测出了「阶级罗盘」的结果：${title}\n${coord}\n\n测测你的阶级立场 👉 ${window.location.origin}${window.location.pathname}`;
+  if (navigator.share) {
+    navigator.share({title:'阶级罗盘',text});
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('结果已复制到剪贴板'));
+  }
+}
+
+function restartQuiz() {
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('hero').style.display = 'flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

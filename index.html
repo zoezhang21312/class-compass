@@ -891,6 +891,16 @@ function showPage(index, animate = true) {
   nextBtn.textContent = index === QUESTIONS.length - 1 ? '查看结果 →' : '下一题 →';
 }
 
+function restoreSelected(qi) {
+  const page = document.getElementById(`page-${qi}`);
+  if (!page) return;
+  const selectedIdx = answers[qi];
+  if (selectedIdx === -1) return;
+  page.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  const btn = page.querySelector(`.option[data-qi="${qi}"][data-ai="${selectedIdx}"]`);
+  if (btn) btn.classList.add('selected');
+}
+
 function selectAnswer(qi, ai) {
   if (isAnimating) return;
   answers[qi] = ai;
@@ -940,6 +950,9 @@ function nextQuestion() {
     toPage.classList.add('active');
     toPage.style.pointerEvents = 'auto';
 
+    // 恢复之前选中的选项
+    restoreSelected(to);
+
     currentQuestion = to;
     updateProgress();
     isAnimating = false;
@@ -974,6 +987,9 @@ function prevQuestion() {
     toPage.classList.remove('revealing-backward');
     toPage.classList.add('active');
     toPage.style.pointerEvents = 'auto';
+
+    // 恢复之前选中的选项
+    restoreSelected(to);
 
     currentQuestion = to;
     updateProgress();
